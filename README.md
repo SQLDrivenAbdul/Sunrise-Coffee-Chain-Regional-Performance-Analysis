@@ -219,7 +219,10 @@ SELECT
 FROM pm
 GROUP BY store_name
 ```
+### Result
+![SR1113](docs/SR1113.JPG)
 
+All stores except Sunrise Coffee South London Corner at positive on margin. This is because it is the only store that spends 50% of revenue on salary.
 
 ## Data Visualization
 ![Sunrise Coffee Chain Dashboard](docs/SR%20DV.png)
