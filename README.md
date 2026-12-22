@@ -184,6 +184,42 @@ SELECT
 FROM pm
 GROUP BY region
 ```
+### Result
+![SR1112](docs/SR1112.JPG)
+
+The result shows a margin rise from just 8% to 14.41%. This means a cut in the rent will result to good for the profit margin. 
+
+Let's see how stores perform under this circumstance
+```sql
+WITH data_prep AS(
+SELECT 
+	region,
+	store_name,
+	l.total_monthly_revenue_gbp,
+	l.total_monthly_cogs_gbp,
+	l.monthly_staffing_cost_gbp,
+	l.loyalty_redemption_cost_gbp,
+	CASE WHEN region = 'London' THEN ABS(CHECKSUM(NEWID())) % 4001 + 6000 ELSE l.monthly_rent_gbp END AS rent
+FROM fact_monthly_sales AS l
+INNER JOIN dim_store AS r
+ON l.store_id = r.store_id)
+,
+pm AS(
+SELECT
+	region,
+	store_name,
+	total_monthly_revenue_gbp,
+	total_monthly_revenue_gbp - (total_monthly_cogs_gbp + monthly_staffing_cost_gbp + loyalty_redemption_cost_gbp + rent) AS profit
+FROM data_prep
+WHERE region = 'London'
+)
+SELECT
+	store_name,
+	ROUND(CAST(SUM(profit) AS FLOAT)/SUM(total_monthly_revenue_gbp)*100,2)
+FROM pm
+GROUP BY store_name
+```
+
 
 ## Data Visualization
 ![Sunrise Coffee Chain Dashboard](docs/SR%20DV.png)
