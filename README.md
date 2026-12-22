@@ -152,7 +152,38 @@ GROUP BY  region
 ```
 
 ### Result
+![Minimum and Maximum Rent](docs/MinMaxRent.PNG)
 
+So, what happens if rents of London were within the minimum and maximum rent value of the South-East?. The query below replaces the rent values of London with values between 6,000 to 10,000 and recalculated the profit margin using those values.
+
+```sql
+WITH data_prep AS(
+SELECT 
+	region,
+	store_name,
+	l.total_monthly_revenue_gbp,
+	l.total_monthly_cogs_gbp,
+	l.monthly_staffing_cost_gbp,
+	l.loyalty_redemption_cost_gbp,
+	CASE WHEN region = 'London' THEN ABS(CHECKSUM(NEWID())) % 4001 + 6000 ELSE l.monthly_rent_gbp END AS rent
+FROM fact_monthly_sales AS l
+INNER JOIN dim_store AS r
+ON l.store_id = r.store_id)
+,
+pm AS(
+SELECT
+	region,
+	store_name,
+	total_monthly_revenue_gbp,
+	total_monthly_revenue_gbp - (total_monthly_cogs_gbp + monthly_staffing_cost_gbp + loyalty_redemption_cost_gbp + rent) AS profit
+FROM data_prep
+)
+SELECT
+	region,
+	ROUND(CAST(SUM(profit) AS FLOAT)/SUM(total_monthly_revenue_gbp)*100,2)
+FROM pm
+GROUP BY region
+```
 
 ## Data Visualization
 ![Sunrise Coffee Chain Dashboard](docs/SR%20DV.png)
