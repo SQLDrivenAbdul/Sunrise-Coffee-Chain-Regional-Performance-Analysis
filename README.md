@@ -136,6 +136,21 @@ Interestingly, the London stores with the highest profit margins also maintain r
 
 At the bottom of the ranking is Sunrise Coffee South London Corner. Although rent accounts for just 13.31% of its revenue, staffing costs consume more than 50%, significantly affecting its profitability.
 
+### What to do?
+Let's compare the minimum and maximum monthly rent of London to South-East (the second highest by monthly rent)
+
+```sql
+SELECT
+	region,
+	MIN(l.monthly_rent_gbp) AS min_rent,
+	MAX(l.monthly_rent_gbp) AS max_rent
+FROM fact_monthly_sales AS l
+JOIN dim_store AS r
+ON l.store_id = r.store_id
+WHERE region IN ('London', 'South-East')
+GROUP BY  region
+```
+
 ## Data Visualization
 ![Sunrise Coffee Chain Dashboard](docs/SR%20DV.png)
 
