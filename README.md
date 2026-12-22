@@ -151,6 +151,9 @@ WHERE region IN ('London', 'South-East')
 GROUP BY  region
 ```
 
+### Result
+
+
 ## Data Visualization
 ![Sunrise Coffee Chain Dashboard](docs/SR%20DV.png)
 
